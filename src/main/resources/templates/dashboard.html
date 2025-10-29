@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SkyBook</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-blue-600 to-blue-700 text-white py-8">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold">My Dashboard</h1>
+                    <p class="text-blue-100 mt-1" th:text="${user.email}"></p>
+                </div>
+                <div class="flex gap-4">
+                    <a href="/ai-chat" class="bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg transition-colors">
+                        🤖 AI Chat
+                    </a>
+                    <a href="/search" class="bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg transition-colors">
+                        Search Flights
+                    </a>
+                    <form action="/logout" method="POST" style="display: inline;">
+                        <button type="submit" class="bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg transition-colors">
+                            🚪 Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <div class="bg-white rounded-xl shadow-md p-6">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                🎫 My Bookings
+            </h2>
+
+            <div th:if="${bookings.isEmpty()}" class="text-center py-12">
+                <div class="text-6xl mb-4">✈️</div>
+                <p class="text-gray-600 text-lg">No bookings yet</p>
+                <p class="text-gray-400 mt-2">Start searching for flights to make your first booking</p>
+                <a href="/search" class="inline-block mt-4 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700">
+                    Search Flights
+                </a>
+            </div>
+
+            <div th:unless="${bookings.isEmpty()}" class="space-y-4">
+                <div th:each="booking : ${bookings}" class="border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-shadow">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="font-bold text-xl text-gray-900" th:text="${booking.bookingReference}"></span>
+                                <span class="px-3 py-1 rounded-full text-sm font-medium"
+                                      th:classappend="${booking.status.name() == 'CONFIRMED' ? 'bg-green-100 text-green-800' : 
+                                                      booking.status.name() == 'PENDING' ? 'bg-yellow-100 text-yellow-800' : 
+                                                      'bg-red-100 text-red-800'}"
+                                      th:text="${booking.status}">
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                                <div>
+                                    <p class="text-sm text-gray-500 mb-1">Flight Details</p>
+                                    <p class="font-semibold text-gray-900">
+                                        <span th:text="${booking.flight.airline}"></span>
+                                        <span th:text="${booking.flight.flightNumber}"></span>
+                                    </p>
+                                    <p class="text-sm text-gray-600">
+                                        <span th:text="${booking.flight.origin}"></span> → 
+                                        <span th:text="${booking.flight.destination}"></span>
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <p class="text-sm text-gray-500 mb-1">Departure</p>
+                                    <p class="font-semibold text-gray-900" 
+                                       th:text="${#temporals.format(booking.flight.departureTime, 'dd MMM yyyy')}"></p>
+                                    <p class="text-sm text-gray-600" 
+                                       th:text="${#temporals.format(booking.flight.departureTime, 'HH:mm')}"></p>
+                                </div>
+
+                                <div>
+                                    <p class="text-sm text-gray-500 mb-1">Passengers</p>
+                                    <p class="font-semibold text-gray-900">
+                                        <span th:text="${booking.passengers.size()}"></span> 
+                                        <span th:text="${booking.passengers.size() == 1 ? 'Passenger' : 'Passengers'}"></span>
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <p class="text-sm text-gray-500 mb-1">Total Amount</p>
+                                    <p class="font-bold text-blue-600 text-lg">
+                                        ₹<span th:text="${#numbers.formatDecimal(booking.totalAmount, 0, 'COMMA', 0, 'POINT')}"></span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-2">
+                            <a th:href="@{/bookings/{id}(id=${booking.id})}" 
+                               class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium text-center">
+                                View Details
+                            </a>
+                            <button onclick="downloadETicket(this)" 
+                                    th:data-booking="${booking.bookingReference}"
+                                    class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium">
+                                📥 E-Ticket
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function downloadETicket(button) {
+            const bookingRef = button.getAttribute('data-booking');
+            alert('Downloading E-Ticket for ' + bookingRef);
+            // Implement actual download logic here
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant - SkyBook</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-blue-600 to-blue-700 text-white py-8">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="relative">
+                        <img src="https://ui-avatars.com/api/?name=Pokuri&background=ec4899&color=fff&size=80&bold=true&font-size=0.4" 
+                             alt="Pokuri" 
+                             class="w-20 h-20 rounded-full border-4 border-white shadow-lg">
+                        <div class="absolute bottom-0 right-0 w-5 h-5 bg-green-400 rounded-full border-2 border-white"></div>
+                    </div>
+                    <div>
+                        <h1 class="text-3xl font-bold">Pokuri - Your Travel Assistant</h1>
+                        <p class="text-blue-100">👩‍✈️ Hello! I'm Pokuri, here to help with your travel!</p>
+                    </div>
+                </div>
+                <a href="/search" class="bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg transition-colors mr-2">
+                    ← Back to Search
+                </a>
+                <a href="/pokuri-profile" class="bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg transition-colors">
+                    ⚙️ Customize Pokuri
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Container -->
+    <div class="container mx-auto px-4 py-8">
+        <div class="max-w-4xl mx-auto">
+            <!-- Language Selector -->
+            <div class="bg-white rounded-xl shadow-md p-4 mb-4">
+                <label class="font-semibold text-gray-700 mr-3">Language:</label>
+                <select id="languageSelect" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <option value="EN">English</option>
+                    <option value="HI">हिन्दी (Hindi)</option>
+                    <option value="TA">தமிழ் (Tamil)</option>
+                    <option value="BN">বাংলা (Bengali)</option>
+                </select>
+            </div>
+
+            <!-- Chat Messages -->
+            <div class="bg-white rounded-xl shadow-md mb-4" style="height: 500px; overflow-y: auto;" id="chatMessages">
+                <div class="p-6 space-y-4">
+                    <!-- Welcome Message -->
+                    <div class="flex items-start gap-3">
+                        <img src="https://ui-avatars.com/api/?name=Pokuri&background=ec4899&color=fff&size=40&bold=true&font-size=0.4" 
+                             alt="Pokuri" 
+                             class="w-10 h-10 rounded-full flex-shrink-0 border-2 border-pink-200">
+                        <div class="bg-gradient-to-r from-pink-50 to-purple-50 rounded-lg p-4 max-w-md border border-pink-100">
+                            <p class="text-xs text-pink-600 font-semibold mb-1">Pokuri</p>
+                            <p class="text-gray-800" id="welcomeMessage">Hello! I'm Pokuri, your personal travel assistant. How can I help you plan your journey today?</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Questions -->
+            <div class="bg-white rounded-xl shadow-md p-4 mb-4">
+                <p class="font-semibold text-gray-700 mb-3">Quick Questions:</p>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                    <button onclick="askQuestion('How can I find cheaper flights?')" 
+                            class="bg-blue-50 hover:bg-blue-100 text-blue-700 px-3 py-2 rounded-lg text-sm transition-colors">
+                        💰 Cheaper Flights
+                    </button>
+                    <button onclick="askQuestion('What are eco-friendly options?')" 
+                            class="bg-green-50 hover:bg-green-100 text-green-700 px-3 py-2 rounded-lg text-sm transition-colors">
+                        🌿 Eco Options
+                    </button>
+                    <button onclick="askQuestion('How do I book a flight?')" 
+                            class="bg-purple-50 hover:bg-purple-100 text-purple-700 px-3 py-2 rounded-lg text-sm transition-colors">
+                        ✈️ How to Book
+                    </button>
+                    <button onclick="askQuestion('Help me search')" 
+                            class="bg-yellow-50 hover:bg-yellow-100 text-yellow-700 px-3 py-2 rounded-lg text-sm transition-colors">
+                        ❓ Help
+                    </button>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="bg-white rounded-xl shadow-md p-4">
+                <form id="chatForm" class="flex gap-3">
+                    <input type="text" 
+                           id="messageInput" 
+                           placeholder="Type your question here..." 
+                           class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                           autocomplete="off">
+                    <button type="submit" 
+                            class="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-blue-800 transition-all shadow-lg">
+                        Send 📤
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load Pokuri's custom avatar
+        function getPokuriAvatarUrl(size = 40) {
+            const color = localStorage.getItem('pokuriAvatarColor') || 'ec4899';
+            const name = localStorage.getItem('pokuriAvatarName') || 'Pokuri';
+            return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=${color}&color=fff&size=${size}&bold=true&font-size=0.4`;
+        }
+
+        // Update all avatar images on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            const avatarImages = document.querySelectorAll('img[alt="Pokuri"]');
+            avatarImages.forEach(img => {
+                const size = img.classList.contains('w-10') ? 40 : 
+                            img.classList.contains('w-12') ? 50 : 
+                            img.classList.contains('w-20') ? 80 : 40;
+                img.src = getPokuriAvatarUrl(size);
+            });
+        });
+
+        const chatMessages = document.getElementById('chatMessages');
+        const chatForm = document.getElementById('chatForm');
+        const messageInput = document.getElementById('messageInput');
+        const languageSelect = document.getElementById('languageSelect');
+        const welcomeMessage = document.getElementById('welcomeMessage');
+
+        const welcomeMessages = {
+            'EN': 'Hello! I\'m Pokuri, your personal travel assistant. How can I help you plan your journey today?',
+            'HI': 'नमस्ते! मैं पोकुरी हूं, आपकी व्यक्तिगत यात्रा सहायक। आज मैं आपकी यात्रा की योजना में कैसे मदद कर सकती हूं?',
+            'TA': 'வணக்கம்! நான் பொகுரி, உங்கள் தனிப்பட்ட பயண உதவியாளர். இன்று உங்கள் பயணத்தைத் திட்டமிட நான் எப்படி உதவ முடியும்?',
+            'BN': 'হ্যালো! আমি পোকুরি, আপনার ব্যক্তিগত ভ্রমণ সহায়ক। আজ আমি আপনার যাত্রার পরিকল্পনায় কীভাবে সাহায্য করতে পারি?'
+        };
+
+        // Update welcome message on language change
+        languageSelect.addEventListener('change', function() {
+            welcomeMessage.textContent = welcomeMessages[this.value];
+        });
+
+        // Handle form submission
+        chatForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            // Add user message to chat
+            addUserMessage(message);
+            messageInput.value = '';
+
+            // Get AI response
+            await getAIResponse(message);
+        });
+
+        function addUserMessage(message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'flex items-start gap-3 justify-end';
+            messageDiv.innerHTML = `
+                <div class="bg-blue-600 text-white rounded-lg p-4 max-w-md">
+                    <p>${escapeHtml(message)}</p>
+                </div>
+                <div class="bg-gray-600 text-white rounded-full w-10 h-10 flex items-center justify-center flex-shrink-0">
+                    👤
+                </div>
+            `;
+            chatMessages.querySelector('.space-y-4').appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function addAIMessage(message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'flex items-start gap-3';
+            messageDiv.innerHTML = `
+                <img src="${getPokuriAvatarUrl(40)}" 
+                     alt="Pokuri" 
+                     class="w-10 h-10 rounded-full flex-shrink-0 border-2 border-pink-200">
+                <div class="bg-gradient-to-r from-pink-50 to-purple-50 rounded-lg p-4 max-w-md border border-pink-100">
+                    <p class="text-xs text-pink-600 font-semibold mb-1">Pokuri</p>
+                    <p class="text-gray-800">${escapeHtml(message)}</p>
+                </div>
+            `;
+            chatMessages.querySelector('.space-y-4').appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        async function getAIResponse(message) {
+            try {
+                // Show typing indicator
+                const typingDiv = document.createElement('div');
+                typingDiv.className = 'flex items-start gap-3 typing-indicator';
+                typingDiv.innerHTML = `
+                    <img src="${getPokuriAvatarUrl(40)}" 
+                         alt="Pokuri" 
+                         class="w-10 h-10 rounded-full flex-shrink-0 border-2 border-pink-200">
+                    <div class="bg-gradient-to-r from-pink-50 to-purple-50 rounded-lg p-4 border border-pink-100">
+                        <p class="text-xs text-pink-600 font-semibold mb-1">Pokuri</p>
+                        <p class="text-gray-800">Typing<span class="typing-dots">...</span></p>
+                    </div>
+                `;
+                chatMessages.querySelector('.space-y-4').appendChild(typingDiv);
+                scrollToBottom();
+
+                const response = await fetch('/api/ai/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        language: languageSelect.value,
+                        context: {}
+                    })
+                });
+
+                // Remove typing indicator
+                typingDiv.remove();
+
+                if (response.ok) {
+                    const data = await response.json();
+                    addAIMessage(data.response);
+                } else {
+                    addAIMessage('Sorry, I encountered an error. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                addAIMessage('Sorry, I could not connect to the server. Please try again.');
+            }
+        }
+
+        function askQuestion(question) {
+            messageInput.value = question;
+            chatForm.dispatchEvent(new Event('submit'));
+        }
+
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Focus input on load
+        messageInput.focus();
+    </script>
+</body>
+</html>

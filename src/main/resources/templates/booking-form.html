@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Flight - SkyBook</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-blue-600 to-blue-700 text-white py-8">
+        <div class="container mx-auto px-4">
+            <h1 class="text-3xl font-bold">✈️ Complete Your Booking</h1>
+            <p class="text-blue-100 mt-1">Fill in passenger details</p>
+        </div>
+    </div>
+
+    <!-- Booking Form -->
+    <div class="container mx-auto px-4 py-8">
+        <div class="max-w-3xl mx-auto">
+            <!-- Error Message -->
+            <div th:if="${error}" class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg mb-6">
+                <p th:text="${error}"></p>
+            </div>
+
+            <!-- Form -->
+            <div class="bg-white rounded-xl shadow-md p-8">
+                <form action="/bookings/create" method="POST">
+                    <input type="hidden" name="flightId" th:value="${flightId}">
+
+                    <!-- Passenger Information -->
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold mb-4">👤 Passenger Details</h2>
+                        
+                        <div class="space-y-6" id="passengers-container">
+                            <!-- Passenger 1 (Primary) -->
+                            <div class="border border-gray-200 rounded-lg p-6 bg-gray-50">
+                                <h3 class="font-semibold mb-4">Passenger 1 (Primary)</h3>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">First Name</label>
+                                        <input type="text" name="passengers[0].firstName" 
+                                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" 
+                                               required>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Last Name</label>
+                                        <input type="text" name="passengers[0].lastName" 
+                                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" 
+                                               required>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Date of Birth</label>
+                                        <input type="date" name="passengers[0].dateOfBirth" 
+                                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" 
+                                               required>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Gender</label>
+                                        <select name="passengers[0].gender" 
+                                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" 
+                                                required>
+                                            <option value="">Select Gender</option>
+                                            <option value="MALE">Male</option>
+                                            <option value="FEMALE">Female</option>
+                                            <option value="OTHER">Other</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="md:col-span-2">
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Passport Number (International Flights)</label>
+                                        <input type="text" name="passengers[0].passportNumber" 
+                                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" 
+                                               placeholder="Optional">
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Seat Preference</label>
+                                        <select name="passengers[0].seatPreference" 
+                                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" 
+                                                required>
+                                            <option value="WINDOW">Window</option>
+                                            <option value="MIDDLE">Middle</option>
+                                            <option value="AISLE">Aisle</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Meal Preference</label>
+                                        <select name="passengers[0].mealPreference" 
+                                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                            <option value="NONE">No Meal</option>
+                                            <option value="VEG">Vegetarian</option>
+                                            <option value="NON_VEG">Non-Vegetarian</option>
+                                            <option value="VEGAN">Vegan</option>
+                                            <option value="JAIN">Jain</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" id="add-passenger" 
+                                class="mt-4 text-blue-600 hover:text-blue-700 font-semibold">
+                            + Add Another Passenger
+                        </button>
+                    </div>
+
+                    <!-- Contact Information -->
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold mb-4">📧 Contact Details</h2>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                <input type="email" name="contactEmail" 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" 
+                                       required>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                                <input type="tel" name="contactPhone" 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" 
+                                       placeholder="+91 1234567890"
+                                       required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Special Requests -->
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold mb-4">💬 Special Requests</h2>
+                        <textarea name="specialRequests" 
+                                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" 
+                                  rows="4" 
+                                  placeholder="Any special requirements or requests? (Optional)"></textarea>
+                    </div>
+
+                    <!-- Terms and Conditions -->
+                    <div class="mb-6">
+                        <label class="flex items-start">
+                            <input type="checkbox" required class="mt-1 mr-3">
+                            <span class="text-sm text-gray-600">
+                                I agree to the <a href="#" class="text-blue-600 hover:underline">Terms and Conditions</a> 
+                                and <a href="#" class="text-blue-600 hover:underline">Privacy Policy</a>
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Submit Buttons -->
+                    <div class="flex gap-4">
+                        <button type="submit" 
+                                class="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 text-white py-4 px-6 rounded-lg font-semibold hover:from-blue-700 hover:to-blue-800 transition-all shadow-lg">
+                            Continue to Payment →
+                        </button>
+                        <a href="/search" 
+                           class="px-6 py-4 border border-gray-300 rounded-lg font-semibold hover:bg-gray-50 transition-colors">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let passengerCount = 1;
+        const maxPassengers = 9;
+
+        document.getElementById('add-passenger').addEventListener('click', function() {
+            if (passengerCount >= maxPassengers) {
+                alert('Maximum 9 passengers allowed');
+                return;
+            }
+
+            passengerCount++;
+            const container = document.getElementById('passengers-container');
+            const passengerDiv = document.createElement('div');
+            passengerDiv.className = 'border border-gray-200 rounded-lg p-6 bg-gray-50';
+            passengerDiv.innerHTML = `
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-semibold">Passenger ${passengerCount}</h3>
+                    <button type="button" class="text-red-600 hover:text-red-700 remove-passenger">Remove</button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">First Name</label>
+                        <input type="text" name="passengers[${passengerCount - 1}].firstName" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" 
+                               required>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Last Name</label>
+                        <input type="text" name="passengers[${passengerCount - 1}].lastName" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" 
+                               required>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Date of Birth</label>
+                        <input type="date" name="passengers[${passengerCount - 1}].dateOfBirth" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" 
+                               required>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Gender</label>
+                        <select name="passengers[${passengerCount - 1}].gender" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" 
+                                required>
+                            <option value="">Select Gender</option>
+                            <option value="MALE">Male</option>
+                            <option value="FEMALE">Female</option>
+                            <option value="OTHER">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Seat Preference</label>
+                        <select name="passengers[${passengerCount - 1}].seatPreference" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" 
+                                required>
+                            <option value="WINDOW">Window</option>
+                            <option value="MIDDLE">Middle</option>
+                            <option value="AISLE">Aisle</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Meal Preference</label>
+                        <select name="passengers[${passengerCount - 1}].mealPreference" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <option value="NONE">No Meal</option>
+                            <option value="VEG">Vegetarian</option>
+                            <option value="NON_VEG">Non-Vegetarian</option>
+                            <option value="VEGAN">Vegan</option>
+                            <option value="JAIN">Jain</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+
+            container.appendChild(passengerDiv);
+
+            // Add remove functionality
+            passengerDiv.querySelector('.remove-passenger').addEventListener('click', function() {
+                passengerDiv.remove();
+                passengerCount--;
+            });
+        });
+    </script>
+</body>
+</html>
